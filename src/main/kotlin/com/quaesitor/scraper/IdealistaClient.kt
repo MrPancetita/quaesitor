@@ -14,12 +14,11 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
-import org.gavaghan.geodesy.Ellipsoid
-import org.gavaghan.geodesy.GeodeticCalculator
-import org.gavaghan.geodesy.GlobalPosition
 import java.time.Instant
 import java.util.Base64
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlin.math.pow
+
 
 private val log = KotlinLogging.logger {}
 
@@ -124,10 +123,14 @@ class IdealistaClient {
     }
 
     private fun calcDistanciaKm(lat: Double, lon: Double): Double {
-        val calc = GeodeticCalculator()
-        val elche = GlobalPosition(Config.elcheLat, Config.elcheLon, 0.0)
-        val punto = GlobalPosition(lat, lon, 0.0)
-        return calc.calculateGeodeticCurve(Ellipsoid.WGS84, elche, punto).ellipsoidalDistance / 1000.0
+        val R = 6371.0
+        val dLat = Math.toRadians(lat - Config.elcheLat)
+        val dLon = Math.toRadians(lon - Config.elcheLon)
+        val a = Math.sin(dLat / 2).pow(2) +
+                Math.cos(Math.toRadians(Config.elcheLat)) *
+                Math.cos(Math.toRadians(lat)) *
+                Math.sin(dLon / 2).pow(2)
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
     }
 
     // ── Public API ────────────────────────────────────────────

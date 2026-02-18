@@ -39,8 +39,8 @@ object Config {
     val iaBatchSize: Int    = env.get("IA_BATCH_SIZE", "10").toInt()
 
     // ── Notificaciones (opcionales) ───────────────────────────
-    val telegramToken: String? = env.getOrNull("TELEGRAM_BOT_TOKEN")
-    val telegramChatId: String? = env.getOrNull("TELEGRAM_CHAT_ID")
+    val telegramToken: String? = env.get("TELEGRAM_BOT_TOKEN")
+    val telegramChatId: String? = env.get("TELEGRAM_CHAT_ID")
 
     // Validación al arrancar
     fun validate() {

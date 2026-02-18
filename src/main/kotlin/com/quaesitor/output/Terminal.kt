@@ -5,6 +5,7 @@ import com.github.ajalt.mordant.rendering.TextStyles.*
 import com.github.ajalt.mordant.table.table
 import com.github.ajalt.mordant.terminal.Terminal
 import com.quaesitor.model.Piso
+import com.quaesitor.model.SearchStrategy
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -112,6 +113,24 @@ fun printTop10(pisos: List<Piso>) {
         t.println("     ${blue(underline(p.url))}")
     }
     t.println()
+}
+
+fun mostrarMenu(): SearchStrategy? {
+    t.print("  ¿Arrancamos la búsqueda? ${dim("[S/n]")} ")
+    val arrancar = readLine()?.trim()?.lowercase() ?: "s"
+    if (arrancar == "n") return null
+
+    t.println()
+    t.println(bold("  ¿Qué estrategia usamos?"))
+    t.println("    ${bold(brightBlue("[1]"))}  API de Idealista  ${dim("(esperando credenciales)")}")
+    t.println("    ${bold(brightBlue("[2]"))}  Scraping web      ${dim("(a partir de tu búsqueda guardada)")}")
+    t.println()
+    t.print("  Elige ${dim("[1/2]")}: ")
+
+    return when (readLine()?.trim()) {
+        "2"  -> SearchStrategy.SCRAPING
+        else -> SearchStrategy.API
+    }
 }
 
 fun printDescartados(descartados: List<Piso>) {

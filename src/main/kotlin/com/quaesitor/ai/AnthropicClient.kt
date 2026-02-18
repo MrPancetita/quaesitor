@@ -74,7 +74,7 @@ class AnthropicClient {
                     put("ascensor",        p.tieneAscensor)
                     put("garaje",          p.tieneGaraje)
                     put("trastero",        p.tieneTrastero)
-                    put("año",             p.añoConstruccion ?: JsonNull)
+                    put("año",             p.añoConstruccion)
                     put("estado",          p.estado.name)
                     put("distanciaKm",     p.distanciaKm)
                     put("scoreBase",       p.scoreTotal)

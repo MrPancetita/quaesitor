@@ -39,10 +39,7 @@ dependencies {
     // Terminal colors (Mordant — the Kotlin-native rich equivalent)
     implementation("com.github.ajalt.mordant:mordant:2.7.2")
 
-    // Geo distance
-    implementation("org.gavaghan:geodesy:1.1.1")
-
-    // Logging
+     // Logging
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
     implementation("ch.qos.logback:logback-classic:1.5.6")
 }

@@ -2,6 +2,7 @@ package com.quaesitor
 
 import com.quaesitor.ai.AnthropicClient
 import com.quaesitor.config.Config
+import com.quaesitor.model.SearchStrategy
 import com.quaesitor.output.*
 import com.quaesitor.scraper.IdealistaClient
 import com.quaesitor.scoring.aplicarFiltrosDuros
@@ -39,7 +40,7 @@ fun main(args: Array<String>) = runBlocking {
         log.info { "Modo daemon: ejecutando cada ${hours}h" }
         while (true) {
             try {
-                ejecutarCiclo(skipIA)
+                ejecutarCiclo(skipIA, SearchStrategy.API)
             } catch (e: Exception) {
                 log.error(e) { "Error en ciclo" }
             }
@@ -47,16 +48,28 @@ fun main(args: Array<String>) = runBlocking {
             delay(hours * 3_600_000L)
         }
     } else {
-        ejecutarCiclo(skipIA)
+        val estrategia = mostrarMenu() ?: run {
+            println("  Hasta luego.")
+            return@runBlocking
+        }
+        ejecutarCiclo(skipIA, estrategia)
     }
 }
 
-suspend fun ejecutarCiclo(skipIA: Boolean) {
-    // 1 — Scraping
-    log.info { "Conectando con Idealista..." }
-    val idealistaClient = IdealistaClient()
-    val todosRaw = idealistaClient.scrapeTodo()
-    log.info { "${todosRaw.size} pisos scrapeados" }
+suspend fun ejecutarCiclo(skipIA: Boolean, estrategia: SearchStrategy) {
+    // 1 — Obtención de pisos
+    val todosRaw = when (estrategia) {
+        SearchStrategy.API -> {
+            log.info { "Conectando con Idealista API..." }
+            IdealistaClient().scrapeTodo().also {
+                log.info { "${it.size} pisos obtenidos via API" }
+            }
+        }
+        SearchStrategy.SCRAPING -> {
+            println("  🚧 Scraping web pendiente de implementar.")
+            return
+        }
+    }
 
     // 2 — Filtros duros
     val (candidatosRaw, descartados) = aplicarFiltrosDuros(todosRaw)
